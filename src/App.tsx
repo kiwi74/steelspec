@@ -11,6 +11,7 @@ import ProjectAnalysis from "./pages/project/ProjectAnalysis";
 import ProjectReview from "./pages/project/ProjectReview";
 import ProjectFabrication from "./pages/project/ProjectFabrication";
 import SettingsPage from "./pages/SettingsPage";
+import TeamPage from "./pages/TeamPage";
 import AuthPage from "./pages/AuthPage";
 import FAQPage from "./pages/FAQPage";
 import ContactPage from "./pages/ContactPage";
@@ -56,6 +57,14 @@ export default function App() {
             <Route path="review" element={<ProjectReview />} />
             <Route path="fabrication" element={<ProjectFabrication />} />
           </Route>
+          <Route
+            path="/team"
+            element={
+              <ProtectedRoute>
+                <TeamPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/settings"
             element={

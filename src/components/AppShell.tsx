@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Folder, Home, LogOut, Menu, Settings as SettingsIcon, X } from "lucide-react";
+import { Folder, Home, LogOut, Menu, Settings as SettingsIcon, Users, X } from "lucide-react";
 import { theme as C } from "../lib/theme";
 import { useAuth } from "../lib/AuthContext";
 
@@ -21,11 +21,12 @@ export interface ProjectContext {
   client: string | null;
 }
 
-// Primary navigation. These three are the destinations that exist as real
+// Primary navigation. These are the destinations that exist as real
 // routes today. Billing is deliberately not a primary product destination yet.
 const PRIMARY = [
   { to: "/dashboard", label: "Dashboard", icon: Home },
   { to: "/projects", label: "Projects", icon: Folder },
+  { to: "/team", label: "Team", icon: Users },
   { to: "/settings", label: "Settings", icon: SettingsIcon },
 ];
 
