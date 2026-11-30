@@ -85,6 +85,7 @@ export default function TeamPage() {
   const [email, setEmail] = useState("");
   const [inviteRoles, setInviteRoles] = useState<WorkspaceRole[]>(["fabricator"]);
   const [inviteError, setInviteError] = useState<string | null>(null);
+  const [inviteDone, setInviteDone] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const claimedOnce = useRef(false);
   // The workspace currently shown, readable inside load() without making load() depend on it.
@@ -167,12 +168,19 @@ export default function TeamPage() {
   const sendInvite = async () => {
     if (!wsId) return;
     setInviteError(null);
+    setInviteDone(null);
+    if (normaliseEmail(email) === "") { setInviteError("Type the person's email address first."); return; }
     if (!isPlausibleEmail(email)) { setInviteError("That does not look like an email address"); return; }
     if (inviteRoles.length === 0) { setInviteError("Choose at least one role"); return; }
     setBusy("invite");
-    const result = await invite(wsId, normaliseEmail(email), inviteRoles);
+    const addr = normaliseEmail(email);
+    const result = await invite(wsId, addr, inviteRoles);
     if (result.error) setInviteError(result.error);
-    else { setEmail(""); setInviteRoles(["fabricator"]); await reload(); }
+    else {
+      setEmail(""); setInviteRoles(["fabricator"]);
+      setInviteDone(`Invitation added for ${addr}. It is listed below under "Waiting to be accepted". Ask them to sign up or sign in with that address.`);
+      await reload();
+    }
     setBusy(null);
   };
 
@@ -281,7 +289,7 @@ export default function TeamPage() {
           <div style={{ padding: "16px 20px" }}>
             <label htmlFor="invite-email" style={{ fontSize: 12, color: C.grey, display: "block", marginBottom: 6 }}>Email address</label>
             <input
-              id="invite-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+              id="invite-email" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setInviteDone(null); }}
               placeholder="name@company.co.nz" autoComplete="off"
               style={{ width: "100%", maxWidth: 380, minHeight: 44, padding: "0 12px", borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 14, boxSizing: "border-box" }}
             />
@@ -290,6 +298,7 @@ export default function TeamPage() {
                 <RoleChip key={role} role={role} on={inviteRoles.includes(role)} onClick={() => setInviteRoles((r) => toggleRole(r, role))} />
               ))}
             </div>
+            {inviteDone && <div role="status" style={{ color: C.green, fontSize: 12.5, marginTop: 10 }}>{inviteDone}</div>}
             {inviteError && <div role="alert" style={{ color: C.red, fontSize: 12.5, marginTop: 10 }}>{inviteError}</div>}
             <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
               <button type="button" onClick={sendInvite} disabled={busy === "invite"} style={{ ...btnRust, minHeight: 44, opacity: busy === "invite" ? 0.7 : 1 }}>
