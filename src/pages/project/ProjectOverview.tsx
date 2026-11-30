@@ -5,6 +5,7 @@ import { theme as C } from "../../lib/theme";
 import type { Project } from "../../lib/projects";
 import DrawingViewer from "../../components/DrawingViewer";
 import ContinueExtractionPanel from "../../components/ContinueExtractionPanel";
+import ShareProject from "../../components/ShareProject";
 import { Badge } from "../../components/ui";
 import { btnGhost, fmtDate, fmtTonnes, panel, panelHead } from "../../lib/ui";
 
@@ -82,6 +83,8 @@ export default function ProjectOverview() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <ShareProject projectId={project.id} />
+
           <div style={panel}>
             <div style={panelHead}><h3 style={{ fontSize: 14, fontWeight: 600 }}>Continue</h3></div>
             <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 10 }}>

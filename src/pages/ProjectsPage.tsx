@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { Folder } from "lucide-react";
 import { theme as C } from "../lib/theme";
 import { readProjects } from "../lib/projects";
+import { readSharingMap, sharingTag } from "../lib/sharing";
+import type { ProjectSharing, SharingTag } from "../lib/sharing";
+import { useAuth } from "../lib/AuthContext";
 import type { Project } from "../lib/projects";
 import AppShell from "../components/AppShell";
 import { Badge, EmptyState, ErrorState, FormatTag, LoadingState } from "../components/ui";
@@ -14,7 +17,12 @@ const cardStyle: React.CSSProperties = {
   padding: "18px 20px",
 };
 
-function ProjectCard({ project }: { project: Project }) {
+const TAG_TEXT: Record<Exclude<SharingTag, null>, string> = {
+  "shared-by-you": "Shared with your workspace",
+  "shared-with-you": "Shared with you",
+};
+
+function ProjectCard({ project, tag }: { project: Project; tag: SharingTag }) {
   const settled = project.status !== "processing";
   return (
     <Link to={`/projects/${project.id}/overview`} style={cardStyle}>
@@ -31,6 +39,11 @@ function ProjectCard({ project }: { project: Project }) {
       </div>
 
       <div style={{ fontSize: 12.5, color: C.ink2, marginTop: 12 }}>{project.client || "No client named"}</div>
+      {tag && (
+        <div style={{ marginTop: 8 }}>
+          <span style={{ display: "inline-block", fontSize: 11, fontWeight: 600, color: C.rust, border: `1px solid ${C.rust}`, borderRadius: 999, padding: "2px 9px" }}>{TAG_TEXT[tag]}</span>
+        </div>
+      )}
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px", marginTop: 14, fontSize: 12, color: C.grey, fontVariantNumeric: "tabular-nums" }}>
         <span>Members <strong style={{ color: C.ink, fontWeight: 600 }}>{settled ? project.total_members : "—"}</strong></span>
@@ -50,11 +63,14 @@ export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sharing, setSharing] = useState<Record<string, ProjectSharing>>({});
+  const { user } = useAuth();
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     const { projects: rows, error: readError } = await readProjects();
+    setSharing(await readSharingMap());
     setProjects(rows);
     setError(readError);
     setLoading(false);
@@ -80,7 +96,7 @@ export default function ProjectsPage() {
         <div style={panel}><EmptyState message="No projects yet — upload your first file from the dashboard to get started." /></div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16 }}>
-          {projects.map((p) => <ProjectCard key={p.id} project={p} />)}
+          {projects.map((p) => <ProjectCard key={p.id} project={p} tag={sharingTag(sharing[p.id], user?.id)} />)}
         </div>
       )}
     </AppShell>

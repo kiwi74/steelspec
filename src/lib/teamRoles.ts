@@ -89,6 +89,12 @@ const PLAIN_MESSAGES: readonly string[] = [
   "No open invitation found",
   "Not a member of this workspace",
   "Not signed in",
+  // project sharing (20261201010000_project_sharing.sql)
+  "Only the person who created a project can share it",
+  "You are not in that workspace",
+  "That project is not shared",
+  "Only the person who created a project, or a workspace owner, can stop sharing it",
+  "Use Share with workspace to change who can see a project",
 ];
 
 export function friendlyError(message: string | null | undefined): string {
