@@ -169,7 +169,7 @@ export default function TeamPage() {
     if (!wsId) return;
     setInviteError(null);
     setInviteDone(null);
-    if (normaliseEmail(email) === "") { setInviteError("Type the person's email address first."); return; }
+    if (normaliseEmail(email) === "") { setInviteError("Enter an email address."); return; }
     if (!isPlausibleEmail(email)) { setInviteError("That does not look like an email address"); return; }
     if (inviteRoles.length === 0) { setInviteError("Choose at least one role"); return; }
     setBusy("invite");

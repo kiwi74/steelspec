@@ -151,7 +151,7 @@ test("O: the route exists, is protected, and is in the navigation", () => {
 });
 
 test("P: adding an invitation says it worked, and an empty address gets its own message", () => {
-  assert.match(page, /Type the person's email address first/);
+  assert.match(page, /Enter an email address\./);
   assert.match(page, /Invitation added for \$\{addr\}/);
   // the confirmation is cleared as soon as the person starts typing or tries again
   assert.match(page, /setEmail\(e\.target\.value\); setInviteDone\(null\)/);
