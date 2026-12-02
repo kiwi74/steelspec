@@ -9,6 +9,9 @@ import { theme as C } from "../lib/theme";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/AuthContext";
 import { readProject, readProjects } from "../lib/projects";
+import { shareProject } from "../lib/sharing";
+import { readWorkspaces } from "../lib/team";
+import type { Workspace } from "../lib/team";
 import type { Project } from "../lib/projects";
 import {
   DocumentsRefused,
@@ -201,6 +204,11 @@ export default function Dashboard() {
   // What the service said about each file. `null` until a batch has been sent.
   const [registration, setRegistration] = useState<DocumentOutcome[] | null>(null);
   const [extractionNotStarted, setExtractionNotStarted] = useState<string | null>(null);
+  // "Also share with my workspace" on a new project. PRIVATE BY DEFAULT: the box starts unticked, and it
+  // is only offered when the person belongs to a workspace (a failed or empty read simply hides it).
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [shareWithWorkspace, setShareWithWorkspace] = useState(false);
+  const [shareNote, setShareNote] = useState<string | null>(null);
 
   // === DATA FETCHING ===
   const fetchProjects = useCallback(async () => {
@@ -281,6 +289,12 @@ export default function Dashboard() {
     setView("upload");
   };
 
+  useEffect(() => {
+    let live = true;
+    readWorkspaces().then((r) => { if (live && r.data) setWorkspaces(r.data); });
+    return () => { live = false; };
+  }, []);
+
   const handleCreateProject = async () => {
     if (!user) return;
     const name = projectName.trim();
@@ -298,6 +312,7 @@ export default function Dashboard() {
     setUploadFailure(null);
     setRegistration(null);
     setExtractionNotStarted(null);
+    setShareNote(null);
     setUploadStage("Creating project...");
 
     const first = pendingFiles[0];
@@ -325,6 +340,17 @@ export default function Dashboard() {
         projectId: null,
       });
       return;
+    }
+
+    // Sharing is a separate step after the project exists (the database refuses a workspace on insert).
+    // A failure here never undoes the project; it is said plainly and the project stays private.
+    let shareFailed = false;
+    if (shareWithWorkspace && workspaces.length > 0) {
+      const shared = await shareProject(project.id, workspaces[0].id);
+      if (shared.error) {
+        shareFailed = true;
+        setShareNote(`The project was created and is private to you. It could not be shared with your workspace: ${shared.error}`);
+      }
     }
 
     const token = session?.access_token;
@@ -415,7 +441,7 @@ export default function Dashboard() {
     // Land on the project only when the WHOLE batch registered and every extraction that
     // was owed to it started. A mixed batch stays here with the per-file outcome in front
     // of the reader, because that outcome is the thing they need to see.
-    if (batchFullyRegistered(result) && notStarted.length === 0) {
+    if (batchFullyRegistered(result) && notStarted.length === 0 && !shareFailed) {
       navigate(`/projects/${project.id}/overview`);
     }
   };
@@ -620,6 +646,21 @@ export default function Dashboard() {
                     <div style={{ fontSize: 11.5, color: C.grey, marginTop: 6 }}>
                       All {pendingFiles.length} file{pendingFiles.length === 1 ? "" : "s"} are registered against this one project.
                     </div>
+                    {workspaces.length > 0 && (
+                      <label htmlFor="ss-share-workspace" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, fontSize: 13, color: C.ink2, cursor: "pointer" }}>
+                        <input
+                          id="ss-share-workspace"
+                          type="checkbox"
+                          checked={shareWithWorkspace}
+                          onChange={(e) => setShareWithWorkspace(e.target.checked)}
+                        />
+                        Also share with my workspace ({workspaces[0].name})
+                      </label>
+                    )}
+                    <div style={{ fontSize: 11.5, color: C.grey, marginTop: 4 }}>
+                      {workspaces.length > 0 ? "Left unticked, the project is private to you. You can share it later from the project page." : "The project is private to you."}
+                    </div>
+                    {shareNote && <div role="alert" style={{ fontSize: 12.5, color: C.ink2, marginTop: 8 }}>{shareNote}</div>}
                     <button
                       className="ss-focus"
                       style={{ ...btnRust, marginTop: 16, opacity: uploading || !projectName.trim() ? 0.6 : 1, cursor: uploading || !projectName.trim() ? "default" : "pointer" }}

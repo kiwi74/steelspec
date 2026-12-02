@@ -94,3 +94,27 @@ test("H: the migration changes no existing policy and gives members no write acc
   assert.ok(policies.length >= 12);
   for (const [, name, , command] of policies) assert.equal(command, "select", `${name} must be read-only`);
 });
+
+
+// --- the "also share with my workspace" tick on a new project (Chad, 2 Dec 2026) ---------------
+const dashboard = stripComments(read("src/pages/Dashboard.tsx"));
+
+test("New project: private by default, an explicit tick shares, and sharing is a separate step after the insert", () => {
+  assert.match(dashboard, /useState\(false\);\s*\n\s*const \[shareNote/, "the tick starts unticked");
+  assert.match(dashboard, /Also share with my workspace/);
+  // the project row is inserted without a workspace (the database refuses one on insert) ...
+  const insert = dashboard.match(/\.insert\(\{[\s\S]*?\}\)/)[0];
+  assert.doesNotMatch(insert, /workspace_id/);
+  // ... and shared afterwards, only when ticked and only when the person has a workspace
+  assert.match(dashboard, /if \(shareWithWorkspace && workspaces\.length > 0\)/);
+  assert.ok(dashboard.indexOf("shareProject(project.id") > dashboard.indexOf(".insert({"));
+});
+
+test("New project: a failed share is said plainly, leaves the project private, and does not navigate away", () => {
+  assert.match(dashboard, /could not be shared with your workspace/);
+  assert.match(dashboard, /notStarted\.length === 0 && !shareFailed/);
+});
+
+test("New project: the tick is only offered to someone who belongs to a workspace", () => {
+  assert.match(dashboard, /workspaces\.length > 0 && \(\s*<label/);
+});
