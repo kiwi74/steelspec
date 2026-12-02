@@ -10,6 +10,7 @@ import ProjectDocuments from "./pages/project/ProjectDocuments";
 import ProjectAnalysis from "./pages/project/ProjectAnalysis";
 import ProjectReview from "./pages/project/ProjectReview";
 import ProjectFabrication from "./pages/project/ProjectFabrication";
+import ReviewPage from "./pages/ReviewPage";
 import SettingsPage from "./pages/SettingsPage";
 import TeamPage from "./pages/TeamPage";
 import AuthPage from "./pages/AuthPage";
@@ -70,6 +71,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <SettingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/review/:projectId"
+            element={
+              <ProtectedRoute>
+                <ReviewPage />
               </ProtectedRoute>
             }
           />
