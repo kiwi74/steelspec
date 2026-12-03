@@ -88,7 +88,11 @@ function QuestionCard({ projectId, row, onChanged }: { projectId: string; row: E
         ))}
 
         {answer && row.status !== "FABRICATOR_REVIEWED" && (
-          <div style={{ marginTop: 12 }}>
+          <div style={{ marginTop: 16 }}>
+            <h4 style={{ margin: 0, fontSize: 14 }}>Review this reply</h4>
+            <p style={{ margin: "4px 0 8px", fontSize: 12.5, color: C.grey, lineHeight: 1.5 }}>
+              Is it enough for you to go on? Your choice is recorded with your name. It does not turn the reply into engineer confirmation.
+            </p>
             <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={4000} aria-label="Your review note" placeholder="Your note on whether this reply is enough (optional)" style={field} />
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
               {REVIEW_OUTCOMES.map((o) => (

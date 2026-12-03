@@ -92,3 +92,12 @@ test("H: the page never stores the link in the address bar, local storage or the
   assert.doesNotMatch(creator, /localStorage|sessionStorage|history\.(push|replace)/);
   assert.doesNotMatch(libSrc, /localStorage|sessionStorage/);
 });
+
+test("I: the review buttons sit under a 'Review this reply' heading and only when a reply is waiting", () => {
+  const creator = read("src/pages/EngineerQuestionsPage.tsx");
+  const block = creator.match(/\{answer && row\.status !== "FABRICATOR_REVIEWED" && \([\s\S]*?\n        \)\}/);
+  assert.ok(block, "the review block must still be gated on a reply that has not been reviewed");
+  assert.match(block[0], /Review this reply/);
+  assert.match(block[0], /does not turn the reply into engineer confirmation/);
+  assert.ok(block[0].indexOf("Review this reply") < block[0].indexOf("REVIEW_OUTCOMES.map"), "heading comes before the buttons");
+});
