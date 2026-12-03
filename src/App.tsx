@@ -11,6 +11,8 @@ import ProjectAnalysis from "./pages/project/ProjectAnalysis";
 import ProjectReview from "./pages/project/ProjectReview";
 import ProjectFabrication from "./pages/project/ProjectFabrication";
 import ReviewPage from "./pages/ReviewPage";
+import EngineerLinkPage from "./pages/EngineerLinkPage";
+import EngineerQuestionsPage from "./pages/EngineerQuestionsPage";
 import SettingsPage from "./pages/SettingsPage";
 import TeamPage from "./pages/TeamPage";
 import AuthPage from "./pages/AuthPage";
@@ -82,6 +84,16 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/review/:projectId/engineer"
+            element={
+              <ProtectedRoute>
+                <EngineerQuestionsPage />
+              </ProtectedRoute>
+            }
+          />
+          {/* The engineer's page: public on purpose. The link is the only credential. */}
+          <Route path="/c/:token" element={<EngineerLinkPage />} />
           <Route path="/signup" element={<AuthPage />} />
           <Route path="/faq" element={<FAQPage />} />
           <Route path="/contact" element={<ContactPage />} />

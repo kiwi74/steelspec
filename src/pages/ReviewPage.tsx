@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import { ErrorState, LoadingState } from "../components/ui";
 import { useAuth } from "../lib/AuthContext";
@@ -196,6 +196,12 @@ export default function ReviewPage() {
           answer stays on record. Nothing here is checked against anyone's engineering authority, and answering
           does not change any drawing or schedule by itself.
         </p>
+
+        {projectId && (
+          <p style={{ margin: "10px 0 0", fontSize: 13 }}>
+            <Link to={`/review/${projectId}/engineer`} style={{ color: C.rust }}>Ask the engineer a question by link</Link>
+          </p>
+        )}
 
         {!projectId ? (
           <ErrorState message="This link has no project in it." />
